@@ -14,10 +14,8 @@ echo "Taglib package is at $TAGLIB_PKG_DIR"
 echo "NDK toolchain is at $NDK_TOOLCHAIN"
 echo "NDK path is at $NDK_PATH"
 
-X86_ARCH=x86
-X86_64_ARCH=x86_64
-ARMV7_ARCH=armeabi-v7a
-ARMV8_ARCH=arm64-v8a
+JOBS="$(nproc 2> /dev/null || sysctl -n hw.ncpu 2> /dev/null || echo 4)"
+echo "Using $JOBS jobs for build"
 
 build_for_arch() {
   local ARCH=$1
@@ -31,11 +29,16 @@ build_for_arch() {
     -DWITH_APE=OFF -DWITH_ASF=OFF -DWITH_ASF=OFF -DWITH_MOD=OFF -DWITH_SHORTEN=OFF \
     -DWITH_TRUEAUDIO=OFF -DCMAKE_CXX_FLAGS="-fPIC"
   # Try to parallelize the build
-  cmake --build $DST_DIR --config Release -j$(nproc)
+  cmake --build $DST_DIR --config Release -j$JOBS
   cd $WORKING_DIR
 
   cmake --install $DST_DIR --config Release --prefix $PKG_DIR --strip
 }
+
+X86_ARCH=x86
+X86_64_ARCH=x86_64
+ARMV7_ARCH=armeabi-v7a
+ARMV8_ARCH=arm64-v8a
 
 build_for_arch $X86_ARCH
 build_for_arch $X86_64_ARCH

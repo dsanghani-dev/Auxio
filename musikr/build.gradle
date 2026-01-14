@@ -90,6 +90,7 @@ task assembleTaglib(type: Exec) {
         commandLine "true"
         return
     }
+    environment "PATH", System.getenv("PATH") + ":/Users/dhaval/Library/Android/sdk/cmake/3.22.1/bin"
     commandLine "sh", "-c", "$jniDir/build_taglib.sh $jniDir $android.ndkDirectory"
 }
 
